@@ -10,25 +10,24 @@ CTahoma::~CTahoma()
     curl_easy_cleanup(m_pCurl);
 }
 
-int CTahoma::Start(int action)
+int CTahoma::Start()
 {
-    int iDef, i, iRet = 0;
+    int iDef, iRet = 0;
 
     iDef = ReadConfig();
-    switch(action) {
-    case 1: // Generate and activate Token
-        i = iDef & 0b1101;  
-        if(i == 0b1101)
-            iRet = GetSessionID();
-        else
-        {   if(!(i & 0b1))
-                cout << "SOMFYPIN nicht definiert in Tahoma.config" << endl;
-            if(!(i & 0b100))
-                cout << "SOMYUSER nicht definiert in Tahoma.config" << endl;
-            if(!(i & 0b1000))
-                cout << "SOMYPWD nicht definiert in Tahoma.config" << endl;                  
-            return iRet;
-        }
+    if(!(iDef & 0b0001))
+    {
+        cout << "SOMFYPIN nicht definiert in Tahoma.config" << endl;
+        return iRet;
+    }
+    if(iDef & 0b0010) // PIN und Token definiert 
+    {    
+        iRet = GetDevices();
+        return iRet;
+    }
+    if(iDef & 0b1000 && iDef &0b0100) // User und password definiert
+    {
+        iRet = GetSessionID();
         if(iRet)
         {
             iRet = GenerateToken();
@@ -41,21 +40,11 @@ int CTahoma::Start(int action)
                 }
             }
         }
-        break;
-    case 2: // Get devices
-        i = iDef & 0b11;
-        if (i == 0b11) // PIN, PORT und TOKEN sind definiert
-            iRet = GetDevices();
-        else
-        {   if(!(i & 0b1))
-                cout << "SOMFYPIN nicht definiert in Tahoma.config" << endl;
-            if(!(i & 0b10))
-                cout << "SOMYTOKEN nicht definiert in Tahoma.config" << endl;
-        }
-        break;
-    default:
-        break;
     }
+    if(!(iDef & 0b0100))
+        cout << "SOMFYUSER nicht in Tahoma.config definiert!" << endl;
+    if(!(iDef & 0b1000))
+        cout << "SOMFYPWD nicht in Tahoma.config definiert!" << endl;
     return iRet;
 }
 

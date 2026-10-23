@@ -4,8 +4,7 @@ char *pProgramPath;
 
 int main(int argc, char *argv[])
 {   
-    int len, j;
-    int action = 0;
+    int j;
 
 //    std::filesystem::path cwd = std::filesystem::current_path();
 //    string str = cwd.string() + "/";
@@ -22,21 +21,8 @@ int main(int argc, char *argv[])
             break;
         }
     } 
- 
-    len = argc;
-    if(len == 1) // kein Argument
-        action = 2; // Get Devices
-    else
-    {
-        len = strlen(argv[1]);
-        if(len == 1)
-            action = atoi(argv[1]);
-        if(action < 1 || action > 2)
-        {   cout << "Falscher Parameter\n";
-            exit(1); 
-        }
-    }       
+        
     CTahoma *pTahoma = new CTahoma;
-    pTahoma->Start(action);
+    pTahoma->Start();
     return 01;
 }

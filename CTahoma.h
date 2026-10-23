@@ -18,7 +18,7 @@ class CTahoma {
 public:
     CTahoma();
     ~CTahoma();
-    int Start(int action);
+    int Start();
     
 private:
     CReadFile *m_pReadFile;
